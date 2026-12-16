@@ -1,0 +1,80 @@
+xc = imread("lena.png");
+x = rgb2gray(xc);
+
+h = mask(0.1 * pi, 40);
+window = rwd(hamming(40));
+lpf = h .* window;
+
+Lpf = fftshift(fft2(lpf, 256, 256));
+
+y = filter2(lpf, double(x));
+
+xr = xc(:,:,1);
+xg = xc(:,:,2);
+xb = xc(:,:,3);
+
+r_cm = gray(256);
+r_cm(:,2:3) = 0;
+
+g_cm = gray(256);
+g_cm(:,[1,3]) = 0;
+
+b_cm = gray(256);
+b_cm(:,1:2) = 0;
+
+figure(1)
+imshow(xr)
+colormap(r_cm)
+title('Składowa R (czerwona)')
+
+figure(2)
+imshow(xg)
+colormap(g_cm)
+title('Składowa G (zielona)')
+
+figure(3)
+imshow(xb)
+colormap(b_cm)
+title('Składowa B (niebieska)')
+
+xr_lpf = filter2(lpf, double(xr));
+xg_lpf = filter2(lpf, double(xg));
+xb_lpf = filter2(lpf, double(xb));
+
+figure(4)
+imshow(xr_lpf, [])
+colormap(r_cm)
+title('Przefiltrowana składowa R')
+
+figure(5)
+imshow(xg_lpf, [])
+colormap(g_cm)
+title('Przefiltrowana składowa G')
+
+figure(6)
+imshow(xb_lpf, [])
+colormap(b_cm)
+title('Przefiltrowana składowa B')
+
+yc = 0 * x;
+yc(:,:,1) = xr_lpf;
+yc(:,:,2) = xg_lpf;
+yc(:,:,3) = xb_lpf;
+
+figure(8)
+imshow(xc)
+
+figure(9)
+imshow(yc)
+
+figure(10)
+mesh(abs(Lpf))
+
+impulse = zeros(size(lpf));
+center = ceil(size(lpf)/2);
+impulse(center(1), center(2)) = 1;
+
+hpf = impulse - lpf;
+y_edges = filter2(hpf, double(x));
+figure(11)
+imshow(y_edges, [])
